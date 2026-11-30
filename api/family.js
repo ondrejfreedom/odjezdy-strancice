@@ -6,7 +6,8 @@
 //
 // Akce (?action=…):
 //   chats – kdo botovi napsal (pro nastavení: jména a chat ID rodičů)
-//   send  – pošle zprávu rodičům (?to=id1,id2&text=…&call=URL) s tlačítky pro rychlou odpověď
+//   send  – pošle zprávu rodičům (?to=id1,id2&text=…&call=URL) s tlačítky pro rychlou odpověď;
+//           s ?ring=@jmeno1,@jmeno2 navíc rodičům zavolá přes Telegram (CallMeBot), telefon zazvoní jako hovor
 //   poll  – nové odpovědi a zprávy od rodičů (?offset=…)
 
 const QUICK = [
@@ -62,8 +63,23 @@ module.exports = async function handler(req, res) {
       for (const id of to) {
         try { await tg('sendMessage', { chat_id: id, text: full, reply_markup: { inline_keyboard: QUICK } }); sent.push(id); } catch (e) { /* další rodič */ }
       }
-      if (!sent.length) throw Object.assign(new Error('Zprávu se nepodařilo doručit nikomu'), { code: 502 });
-      res.status(200).json({ ok: true, sent });
+      // skutečný hovor: CallMeBot zavolá na Telegram a zprávu přečte (rodič musí jednou poslat /start @CallMeBot_txtbot)
+      const ring = String(req.query.ring || '').split(',').map((x) => x.trim()).filter((x) => /^@?[A-Za-z0-9_]{4,40}$/.test(x)).map((x) => (x[0] === '@' ? x : '@' + x));
+      const spoken = ('Volá displej z předsíně. ' + text.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')).replace(/\s+/g, ' ').trim().slice(0, 240);
+      const rang = [];
+      await Promise.all(ring.map(async (u) => {
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
+        try {
+          const url = 'https://api.callmebot.com/start.php?source=predsin&user=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(spoken) +
+            '&lang=cs-CZ-Standard-A&rpt=2&cc=missed&timeout=45';
+          const r = await fetch(url, { signal: ctl.signal });
+          const body = (await r.text()).slice(0, 400);
+          rang.push({ user: u, ok: r.ok && !/error|not authori|unauthori/i.test(body), info: body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) });
+        } catch (e) { rang.push({ user: u, ok: false, info: String(e.name === 'AbortError' ? 'hovor se spouští déle (možná i tak zazvoní)' : e) }); }
+        finally { clearTimeout(tm); }
+      }));
+      if (!sent.length && !rang.some((x) => x.ok)) throw Object.assign(new Error('Zprávu se nepodařilo doručit nikomu'), { code: 502 });
+      res.status(200).json({ ok: true, sent, rang });
       return;
     }
 

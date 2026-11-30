@@ -385,6 +385,7 @@
   .fam-m div { font-size: 5.6vw; font-weight: 700; color: #fff; margin-top: 0.6vw; }
   .fam-m.new { border-color: #9b8cff; background: #2a2160; }
   .er .del.add { color: #6ff0b9; border-color: #2a6b45; }
+  .fam-tg { margin-top: 1.4vw; font-size: 3.8vw !important; }
   .fam-nm { width: 95%; font-size: 4.2vw; padding: 1.6vw; border-radius: 2vw; border: 0.3vw solid #2a4a80; background: #071226; color: #fff; -webkit-user-select: text; user-select: text; }
   #toast.msg { background: #9b8cff; color: #120b3a; }
   /* ---- Tím jedu ---- */
@@ -1609,8 +1610,8 @@
   // ---------- RODIČE: děti pošlou zprávu přes Telegram bota ----------
   // =====================================================================
   var FAM_BTNS = [
-    { ic: '🆘', label: 'Potřebujeme pomoc!', cls: 'sos', text: '🆘 Děti doma potřebují pomoc! Ozvi se hned.' },
-    { ic: '📞', label: 'Zavolej nám', cls: 'call', text: '📞 Děti chtějí, abys jim zavolal/a.', call: true },
+    { ic: '🆘', label: 'Potřebujeme pomoc!', cls: 'sos', text: '🆘 Děti doma potřebují pomoc! Ozvi se hned.', ring: true },
+    { ic: '📞', label: 'Zavolej nám', cls: 'call', text: '📞 Děti chtějí, abys jim zavolal/a.', call: true, ring: true },
     { ic: '❓', label: 'Kdy přijdete?', cls: 'ask', text: '❓ Děti se ptají, kdy přijdete domů.' },
     { ic: '👍', label: 'Jsme v pořádku', cls: 'ok', text: '👍 Děti jsou doma a jsou v pořádku.' }
   ];
@@ -1622,6 +1623,7 @@
   function parents() { return S.fam || []; }
   function famReady() { return rhConfigured() && parents().length > 0; }
   function famUrl(q) { return rhBase() + '/api/family?key=' + encodeURIComponent(S.rhKey || '') + '&' + q; }
+  function famRings() { var p = parents(); for (var i = 0; i < p.length; i++) if (p[i].tg) return true; return false; }
   function parentName(id) { var p = parents(); for (var i = 0; i < p.length; i++) if (String(p[i].id) === String(id)) return p[i].name; return null; }
 
   function famPoll() {
@@ -1669,17 +1671,19 @@
   }
   function famSend(b) {
     if (famSending) return;
-    var ids = [], p = parents();
-    for (var i = 0; i < p.length; i++) ids.push(p[i].id);
+    var ids = [], rings = [], p = parents();
+    for (var i = 0; i < p.length; i++) { ids.push(p[i].id); if (b.ring && p[i].tg) rings.push(p[i].tg); }
     var call = b.call && S.famCall ? S.famCall : '';
     famSending = true; famErr = '';
     ensureAudio(); unlockAudio();
     renderFam(true);
-    xhrGet(famUrl('action=send&to=' + encodeURIComponent(ids.join(',')) + '&text=' + encodeURIComponent(b.text) + (call ? '&call=' + encodeURIComponent(call) : '')), {}, function (st, txt) {
+    xhrGet(famUrl('action=send&to=' + encodeURIComponent(ids.join(',')) + '&text=' + encodeURIComponent(b.text) + (call ? '&call=' + encodeURIComponent(call) : '') + (rings.length ? '&ring=' + encodeURIComponent(rings.join(',')) : '')), {}, function (st, txt) {
       famSending = false;
       var j = null; try { j = JSON.parse(txt); } catch (e) {}
       if (st === 200 && j && j.ok) {
-        FAM.sent = { label: b.ic + ' ' + b.label, at: Date.now(), n: j.sent.length };
+        var rok = 0, rbad = [];
+        for (var r = 0; j.rang && r < j.rang.length; r++) { if (j.rang[r].ok) rok++; else rbad.push(j.rang[r].user); }
+        FAM.sent = { label: b.ic + ' ' + b.label, at: Date.now(), n: j.sent.length, rang: rok, ringFail: rbad.join(', ') };
         saveFAM();
         famNextPoll = Date.now() + 4000;
         try { var ctx = ensureAudio(); if (ctx) horn(ctx, AOUT, ctx.currentTime + 0.05, 0.25); } catch (e) {}
@@ -1736,7 +1740,10 @@
       }
       if (parents().length) {
         h += '<div class="rh-h" style="margin-top:3vw">Rodiče</div>';
-        for (i = 0; i < parents().length; i++) h += '<div class="er"><span class="ei">✅</span><span class="en">' + esc(parents()[i].name) + '<small>chat ID ' + esc(parents()[i].id) + '</small></span><a class="del" data-rm="' + esc(parents()[i].id) + '">Odebrat</a></div>';
+        for (i = 0; i < parents().length; i++) h += '<div class="er"><span class="ei">✅</span><span class="en">' + esc(parents()[i].name) + '<small>chat ID ' + esc(parents()[i].id) + '</small>' +
+          '<input class="fam-nm fam-tg" data-tg="' + esc(parents()[i].id) + '" type="text" placeholder="@telegram_jméno pro vyzvánění" value="' + esc(parents()[i].tg || '') + '"></span><a class="del" data-rm="' + esc(parents()[i].id) + '">Odebrat</a></div>';
+        h += '<p class="rh-p" style="margin-top:1.5vw">📞 <b>Vyzvánění:</b> u „Potřebujeme pomoc!“ a „Zavolej nám“ ti telefon opravdu zazvoní jako hovor v Telegramu (služba CallMeBot, zdarma). ' +
+          'Každý rodič musí jednou poslat <code>/start</code> botovi <b>@CallMeBot_txtbot</b> a mít v Telegramu nastavené uživatelské jméno, které sem napíše.</p>';
       }
       h += '<label class="rh-l">Odkaz na hovor (volitelné)</label><input id="famCall" type="text" placeholder="např. https://meet.jit.si/… nebo https://whereby.com/…" value="' + esc(S.famCall || '') + '">' +
         '<p class="rh-p" style="margin-top:1.5vw">Když je vyplněný, tlačítko „Zavolej nám“ otevře na displeji tuto místnost a rodičům pošle odkaz, aby se připojili.</p>' +
@@ -1765,7 +1772,17 @@
           S.fam = out; saveSettings(); renderFam(true);
         };
       }
-      $('famDone').onclick = function () { S.famCall = ($('famCall').value || '').trim(); saveSettings(); famSetup = false; renderFam(true); };
+      var tgs = box.getElementsByTagName('input');
+      for (i = 0; i < tgs.length; i++) if (tgs[i].getAttribute('data-tg')) tgs[i].onchange = function () {
+        var cid = this.getAttribute('data-tg'), v = this.value.replace(/\s/g, '');
+        if (v && v.charAt(0) !== '@') v = '@' + v;
+        for (var k = 0; k < parents().length; k++) if (String(parents()[k].id) === cid) parents()[k].tg = v;
+        saveSettings();
+      };
+      $('famDone').onclick = function () {
+        for (var k = 0; k < tgs.length; k++) if (tgs[k].getAttribute('data-tg') && tgs[k].onchange) tgs[k].onchange();
+        S.famCall = ($('famCall').value || '').trim(); saveSettings(); famSetup = false; renderFam(true);
+      };
       return;
     }
     // ---- hlavní obrazovka pro děti ----
@@ -1774,13 +1791,14 @@
     for (i = 0; i < FAM_BTNS.length; i++) {
       var b = FAM_BTNS[i], armed = famArmed && famArmed.i === i;
       h += '<a class="fam-b ' + b.cls + (armed ? ' armed' : '') + '" data-fb="' + i + '"><span class="fi">' + b.ic + '</span>' +
-        (armed ? 'Klepni znovu – pošlu' : esc(b.label) + (b.call && S.famCall ? ' <small>(hovor)</small>' : '')) + '</a>';
+        (armed ? 'Klepni znovu – pošlu' : esc(b.label) + (b.ring && famRings() ? ' <small>📞 zazvoní</small>' : b.call && S.famCall ? ' <small>(hovor)</small>' : '')) + '</a>';
     }
     if (famSending) h += '<div class="fam-st">Odesílám…</div>';
     else if (famErr) h += '<div class="fam-st bad">' + esc(famErr) + '</div>';
     else if (FAM.sent && now - FAM.sent.at < 60 * 60000) {
       var answered = FAM.sent.answered;
-      h += '<div class="fam-st">Odesláno ' + hm(FAM.sent.at) + ': ' + esc(FAM.sent.label) + (answered ? '' : ' · čekám na odpověď…') + '</div>';
+      h += '<div class="fam-st">Odesláno ' + hm(FAM.sent.at) + ': ' + esc(FAM.sent.label) + (FAM.sent.rang ? ' · 📞 vyzvánění spuštěno' : '') +
+        (answered ? '' : ' · čekám na odpověď…') + (FAM.sent.ringFail ? '<br><span class="bad">Nepodařilo se zavolat: ' + esc(FAM.sent.ringFail) + '</span>' : '') + '</div>';
     }
     if (FAM.msgs.length) {
       h += '<div class="rh-h" style="margin-top:3vw">Vzkazy od rodičů</div>';
