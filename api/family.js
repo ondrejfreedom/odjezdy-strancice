@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
         const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
         try {
           const url = 'https://api.callmebot.com/start.php?source=predsin&user=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(spoken) +
-            '&lang=cs-CZ-Standard-A&rpt=2&cc=missed&timeout=45';
+            '&lang=cs-CZ-Standard-A&rpt=3&cc=missed';
           const r = await fetch(url, { signal: ctl.signal });
           const body = (await r.text()).slice(0, 400);
           rang.push({ user: u, ok: r.ok && !/error|not authori|unauthori/i.test(body), info: body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) });
