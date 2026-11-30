@@ -93,14 +93,10 @@ function mapTracking(d) {
   };
 }
 
-// odhad příjezdu (stejné pravidlo jako knihovna): dokud je objednávka ve frontě,
-// nikdy dřív než začátek okna (nebo povolené dřívější doručení)
+// odhad příjezdu: odhad kurýra bereme tak, jak je – nákup může výjimečně přijet
+// i víc než hodinu před začátkem okna, takže ho na začátek okna neořezáváme
 function resolveEta(order, tr) {
-  if (tr && tr.eta) {
-    const floor = tr.earlyRequested && tr.earlyFrom ? tr.earlyFrom : (tr.since || order.since);
-    if (tr.status === 'IN_QUEUE' && floor && tr.eta < floor) return { eta: floor, source: 'tracking', capped: true };
-    return { eta: tr.eta, source: 'tracking', capped: false };
-  }
+  if (tr && tr.eta) return { eta: tr.eta, source: 'tracking', capped: false };
   return { eta: order.since || null, source: order.since ? 'slot' : null, capped: false };
 }
 
@@ -134,7 +130,17 @@ module.exports = async function handler(req, res) {
       }
     }
     const eta = first ? resolveEta(first, tracking) : null;
-    res.status(200).json({ ok: true, now: Date.now(), orders, tracking, eta });
+
+    // naposledy sledovaná objednávka už v seznamu není → doručena; zjistíme poslední čas doručení
+    let last = null;
+    const lastId = req.query.last ? String(req.query.last).replace(/[^0-9]/g, '') : '';
+    if (lastId && !orders.some((o) => String(o.id) === lastId)) {
+      try {
+        const t = await api('/api/v2/orders/' + lastId + '/delivery-tracking');
+        if (t.ok) { const d = await t.json().catch(() => null); if (d && String(d.orderId) === lastId) last = mapTracking(d); }
+      } catch (e) { /* nevadí */ }
+    }
+    res.status(200).json({ ok: true, now: Date.now(), orders, tracking, eta, last });
   } catch (e) {
     if (e.code === 502) session = null;
     res.status(e.code || 502).json({ ok: false, error: e.message || String(e) });

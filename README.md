@@ -37,6 +37,11 @@ Rohlík nejde číst přímo z prohlížeče, proto je potřeba malá funkce `ap
 
 Dotazování: bez objednávky 1× za hodinu, hodinu před oknem po 10 min, v okně po 3 min, když kurýr jede po 2 min. Funkce vrací jen časy a stav, žádnou adresu ani telefon. API Rohlíku je neoficiální (podle knihovny rohlik-api), může se kdykoli změnit.
 
+## Rodiče (pátá obrazovka)
+Velká tlačítka pro děti: „Potřebujeme pomoc!“, „Zavolej nám“, „Kdy přijdete?“, „Jsme v pořádku“ (klepnout dvakrát). Zpráva přijde oběma rodičům do Telegramu s tlačítky pro rychlou odpověď; odpověď se ukáže na displeji a telefon ji přečte nahlas. Cokoli rodič botovi napíše, objeví se doma na displeji.
+
+Nastavení: v Telegramu @BotFather → /newbot, token na Vercel jako `TG_BOT_TOKEN` (Redeploy), oba rodiče pošlou botovi /start, na obrazovce Rodiče → „Najít rodiče“ → Přidat. Volitelně odkaz na videohovor (Jitsi/Whereby).
+
 ## Ovládání
 - Samo se obnovuje: každých 30 s (méně než 10 min do odjezdu), každou minutu (10–30 min), každých 5 min (víc než 30 min). Když vlak odjede, data se obnoví hned.
 - Ruční obnovení: táhni stránku dolů, nebo klepni na „aktualizováno…“ vpravo nahoře.

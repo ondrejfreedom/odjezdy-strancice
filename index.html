@@ -152,8 +152,8 @@
 
   /* ---------- stránkování (swipe) ---------- */
   #pager { overflow: hidden; touch-action: pan-y; -ms-touch-action: pan-y; }
-  #track { width: 400%; overflow: hidden; -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0); }
-  .page { float: left; width: 25%; }
+  #track { width: 500%; overflow: hidden; -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0); }
+  .page { float: left; width: 20%; }
   .page.off { height: 1px; overflow: hidden; visibility: hidden; }
   #dots { text-align: right; margin-top: 1.6vw; }
   #route.tap { display: inline-block; background: #12284d; border: 0.3vw solid #24467e; border-radius: 3vw; padding: 0.4vw 2.5vw; }
@@ -358,6 +358,35 @@
   .rh-card input { width: 100%; font-size: 4.4vw; padding: 2.4vw; border-radius: 2.5vw; border: 0.3vw solid #2a4a80; background: #071226; color: #fff; -webkit-user-select: text; user-select: text; font-family: inherit; }
   .rh-lines { text-align: center; }
   .rh-set { color: #6f8bb8; text-decoration: underline; cursor: pointer; display: inline-block; margin-top: 2vw; }
+  /* ---- Rohlík: doručeno ---- */
+  #rhchip.done { border-color: #6ff0b9; background: #103523; }
+  .rh-hero.done { border-color: #6ff0b9; background: #103523; }
+  .rh-ok { display: block; text-align: center; margin: 3.5vw 0 0; padding: 3.2vw; border-radius: 3.5vw; font-size: 5.2vw; font-weight: 800;
+    background: #2a8a63; color: #fff; border: 0.4vw solid #6ff0b9; text-decoration: none; cursor: pointer; }
+  .rh-ok.small { font-size: 3.8vw; padding: 2vw; background: transparent; color: #9fd8b4; border-color: #2a6b45; font-weight: 700; }
+  /* ---- Rodiče ---- */
+  #famchip { display: none; background: #1d1840; border: 0.4vw solid #6b5fd1; border-radius: 3vw; padding: 1.8vw 3vw; margin: 0 0 3vw; font-size: 3.8vw; color: #d6d0ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #famchip b { color: #fff; } #famchip .t { color: #9b93d9; font-size: 3.2vw; } #famchip .go { float: right; color: #9b93d9; margin-left: 2vw; }
+  .fam-hd { text-align: center; font-size: 4.6vw; color: #c9dafc; font-weight: 700; margin: 1vw 0 3vw; }
+  .fam-hd small { font-size: 3.4vw; color: #7f9bc8; font-weight: 600; }
+  .fam-b { display: block; text-align: left; font-size: 6.6vw; font-weight: 800; color: #fff; text-decoration: none; cursor: pointer;
+    border-radius: 4.5vw; padding: 3.4vw 4vw; margin-bottom: 2.6vw; border: 0.5vw solid transparent; box-shadow: 0 1.2vw 0 rgba(0,0,0,0.45); }
+  .fam-b .fi { font-size: 9vw; vertical-align: -1.4vw; margin-right: 3vw; }
+  .fam-b small { font-size: 3.6vw; opacity: 0.8; }
+  .fam-b.sos { background: #a32035; border-color: #ff6b6b; }
+  .fam-b.call { background: #1d4fa8; border-color: #5a95ff; }
+  .fam-b.ask { background: #7a5a0e; border-color: #ffc857; }
+  .fam-b.ok { background: #1e6b4a; border-color: #6ff0b9; }
+  .fam-b.armed { background: #fff; color: #10264a; -webkit-animation: pulse2 0.6s ease-in-out infinite alternate; animation: pulse2 0.6s ease-in-out infinite alternate; }
+  .fam-st { text-align: center; font-size: 4vw; color: #9fc2ff; margin: 1vw 0 2vw; }
+  .fam-st.bad, .rh-p.bad, .bad { color: #ff8a8a; }
+  .fam-m { background: #1d1840; border: 0.3vw solid #3d3480; border-radius: 3.5vw; padding: 2.4vw 3.2vw; margin-bottom: 2vw; font-size: 3.6vw; color: #b7b0e8; }
+  .fam-m b { color: #fff; font-size: 4.2vw; } .fam-m .t { font-size: 3.2vw; }
+  .fam-m div { font-size: 5.6vw; font-weight: 700; color: #fff; margin-top: 0.6vw; }
+  .fam-m.new { border-color: #9b8cff; background: #2a2160; }
+  .er .del.add { color: #6ff0b9; border-color: #2a6b45; }
+  .fam-nm { width: 95%; font-size: 4.2vw; padding: 1.6vw; border-radius: 2vw; border: 0.3vw solid #2a4a80; background: #071226; color: #fff; -webkit-user-select: text; user-select: text; }
+  #toast.msg { background: #9b8cff; color: #120b3a; }
   /* ---- Tím jedu ---- */
   .ride { display: block; margin: 3.5vw 0 0; text-align: center; font-size: 5.4vw; font-weight: 800; padding: 2.4vw 2vw 2vw; border-radius: 3.5vw;
     border: 0.4vw solid #2a5aa8; background: #10264a; color: #c9dafc; text-decoration: none; box-shadow: 0 1.1vw 0 #050c1a; cursor: pointer; }
@@ -430,21 +459,23 @@
     <div id="headR">
       <div id="route">Strančice → Praha</div>
       <div id="status" class="loading">načítám<span class="dot"></span></div>
-      <div id="dots"><span class="on"></span><span></span><span></span><span></span></div>
+      <div id="dots"><span class="on"></span><span></span><span></span><span></span><span></span></div>
     </div>
   </div>
   <div id="wxchip"></div>
   <div id="rhchip"></div>
+  <div id="famchip"></div>
   <div id="ptr"></div>
   <div id="pager"><div id="track">
     <div class="page" id="p0">
       <div id="main"><div id="msg">Načítám odjezdy…</div></div>
       <div id="info"></div>
-      <div id="foot">Data: PID / Golemio (zpoždění od Správy železnic)<br>Přejeď doleva pro počasí, kalendář a Rohlík<br><a id="fs" class="fbtn" href="#">Celá obrazovka</a><a id="gear" class="fbtn" href="#">Nastavení</a></div>
+      <div id="foot">Data: PID / Golemio (zpoždění od Správy železnic)<br>Přejeď doleva pro počasí, kalendář, Rohlík a rodiče<br><a id="fs" class="fbtn" href="#">Celá obrazovka</a><a id="gear" class="fbtn" href="#">Nastavení</a></div>
     </div>
     <div class="page off" id="p1"><div id="trchip"></div><div id="wx"><div id="msg">Načítám počasí…</div></div></div>
     <div class="page off" id="p2"><div id="cal"></div></div>
     <div class="page off" id="p3"><div id="rh"></div></div>
+    <div class="page off" id="p4"><div id="fam"></div></div>
   </div></div>
 </div>
 
@@ -895,6 +926,11 @@
     var el = $('status');
     var now = Date.now();
     if (page === 2) { el.className = ''; el.innerHTML = 'dnes je ' + DNY[new Date(now).getDay()].toLowerCase() + '<span class="dot"></span>'; return; }
+    if (page === 4) {
+      el.className = famErr ? 'stale' : '';
+      el.innerHTML = esc(!famReady() ? 'nenastaveno' : famErr ? 'bez spojení' : 'spojení s rodiči') + '<span class="dot"></span>';
+      return;
+    }
     if (page === 3) {
       el.className = RH.loading ? 'loading' : RH.err ? 'stale' : '';
       el.innerHTML = esc(!rhConfigured() ? 'nenastaveno' : RH.loading ? 'načítám' : RH.at ? 'kontrola ' + ago(now - RH.at) : (RH.err || '—')) + '<span class="dot"></span>';
@@ -1338,31 +1374,73 @@
   // ---------- ROHLÍK: kdy dorazí objednávka ----------
   // =====================================================================
   var RH = { data: null, at: 0, err: '', loading: false, nextAt: 0 };
+  // paměť mezi načteními: poslední známá objednávka, doručené a potvrzené objednávky
+  var RHM = { last: null, delivered: null, dismissed: [] };
+  try { var rhm0 = JSON.parse(window.localStorage.getItem('odjezdy.rh') || 'null'); if (rhm0) RHM = rhm0; } catch (e) {}
+  if (!RHM.dismissed) RHM.dismissed = [];
+  function saveRHM() { try { window.localStorage.setItem('odjezdy.rh', JSON.stringify(RHM)); } catch (e) {} }
   var rhSetup = false, rhLastKey = '';
   function rhConfigured() { return !!(S.rhUrl && S.rhKey); }
-  function rhEndpoint() {
-    var u = String(S.rhUrl || '').replace(/\/+$/, '');
-    if (!/\/api\/rohlik$/.test(u)) u += '/api/rohlik';
+  function rhBase() {
+    var u = String(S.rhUrl || '').replace(/\/+$/, '').replace(/\/api\/rohlik$/, '');
     if (!/^https?:\/\//.test(u)) u = 'https://' + u;
-    return u + '?key=' + encodeURIComponent(S.rhKey || '');
+    return u;
   }
-  function rhFirst() { var d = RH.data; return d && d.orders && d.orders.length ? d.orders[0] : null; }
+  function rhEndpoint() {
+    return rhBase() + '/api/rohlik?key=' + encodeURIComponent(S.rhKey || '') + (RHM.last ? '&last=' + encodeURIComponent(RHM.last.id) : '');
+  }
+  function isDismissed(id) { for (var i = 0; i < RHM.dismissed.length; i++) if (RHM.dismissed[i] === id) return true; return false; }
+  function rhOrders() {
+    var d = RH.data, out = [];
+    if (!d || !d.orders) return out;
+    for (var i = 0; i < d.orders.length; i++) if (!isDismissed(d.orders[i].id)) out.push(d.orders[i]);
+    return out;
+  }
+  function rhFirst() { return rhOrders()[0] || null; }
   function rhTrack() { var d = RH.data, o = rhFirst(); return d && d.tracking && o && d.tracking.orderId === o.id ? d.tracking : null; }
-  function rhEta() { var d = RH.data; return d && d.eta && d.eta.source === 'tracking' ? d.eta.eta : null; }
+  function rhEta() { var tr = rhTrack(); return tr && tr.eta ? tr.eta : null; }
+  // doručená objednávka se ukazuje ještě hodinu
+  function rhDelivered() {
+    var dv = RHM.delivered;
+    if (!dv || isDismissed(dv.id)) return null;
+    if (Date.now() > Math.max(dv.at + 60 * 60000, dv.detected + 15 * 60000)) return null;
+    return dv;
+  }
 
-  // jak často se ptát: bez objednávky 1× za hodinu, hodinu před oknem po 10 min,
-  // v okně po 3 min, když kurýr jede po 2 min
+  // po načtení: zapamatovat si objednávku a poznat, že byla doručena
+  function rhAfterLoad(j) {
+    var now = Date.now(), first = null, i;
+    for (i = 0; i < (j.orders || []).length; i++) if (!isDismissed(j.orders[i].id)) { first = j.orders[i]; break; }
+    var tr = j.tracking && first && j.tracking.orderId === first.id ? j.tracking : null;
+    // vypadla zapamatovaná objednávka ze seznamu, nebo hlásí DELIVERED → doručeno
+    var gone = RHM.last && !(j.orders || []).some(function (o) { return o.id === RHM.last.id; });
+    if (RHM.last && (gone || (tr && tr.orderId === RHM.last.id && tr.status === 'DELIVERED'))) {
+      var lt = j.last && j.last.orderId === RHM.last.id ? j.last : (tr && tr.orderId === RHM.last.id ? tr : null);
+      var at = (lt && lt.eta) || RHM.last.eta || now;
+      if (at > now) at = now;
+      RHM.delivered = { id: RHM.last.id, at: at, detected: now };
+      RHM.last = null;
+    }
+    if (first && !(tr && tr.status === 'DELIVERED')) {
+      RHM.last = { id: first.id, since: first.since, till: first.till, eta: (tr && tr.eta) || (RHM.last && RHM.last.id === first.id ? RHM.last.eta : null) };
+    }
+    if (RHM.dismissed.length > 20) RHM.dismissed = RHM.dismissed.slice(-20);
+    saveRHM();
+  }
+
+  // jak často se ptát: bez objednávky 1× za hodinu; 3 h před oknem (nákup může přijet i dřív) po 10 min;
+  // když je znám čas doručení: hodinu předem a dál po 3 min; když kurýr jede po 2 min
   function rhInterval() {
     if (RH.err) return 5 * 60000;
     var o = rhFirst(), now = Date.now();
     if (!o || !o.since) return 60 * 60000;
-    var tr = rhTrack(), st = tr && tr.status;
+    var tr = rhTrack(), st = tr && tr.status, eta = rhEta();
     if (st === 'ON_THE_WAY' || st === 'ARRIVED' || st === 'HANDING_OVER') return 2 * 60000;
-    var till = o.till || o.since + 3600000, eta = rhEta();
-    if (eta && eta - now < 30 * 60000 && eta - now > -30 * 60000) return 3 * 60000;
+    if (eta) return eta - now < 60 * 60000 ? 3 * 60000 : 10 * 60000;
+    var till = o.till || o.since + 3600000;
     if (now >= o.since && now <= till + 30 * 60000) return 3 * 60000;
-    if (now >= o.since - 60 * 60000 && now < o.since) return 10 * 60000;
-    if (now < o.since - 60 * 60000) return Math.max(60000, Math.min(60 * 60000, o.since - 60 * 60000 - now + 5000));
+    if (now >= o.since - 3 * 3600000 && now < o.since) return 10 * 60000;
+    if (now < o.since - 3 * 3600000) return Math.max(60000, Math.min(60 * 60000, o.since - 3 * 3600000 - now + 5000));
     return 10 * 60000;   // okno už skončilo a objednávka pořád visí
   }
   function fetchRohlik() {
@@ -1372,7 +1450,7 @@
       RH.loading = false;
       var j = null;
       try { j = JSON.parse(txt); } catch (e) {}
-      if (st === 200 && j && j.ok) { RH.data = j; RH.at = Date.now(); RH.err = ''; }
+      if (st === 200 && j && j.ok) { RH.data = j; RH.at = Date.now(); RH.err = ''; rhAfterLoad(j); }
       else RH.err = j && j.error ? j.error : st === 0 ? 'Rohlík: bez připojení' : 'Rohlík: chyba ' + st;
       RH.nextAt = Date.now() + rhInterval();
       renderRohlik(true); renderRhChip(true);
@@ -1383,12 +1461,20 @@
     renderRhChip(false);
     if (page === 3) renderRohlik(false);
   }
+  function rhDismiss(id) {
+    if (!isDismissed(id)) RHM.dismissed.push(id);
+    if (RHM.delivered && RHM.delivered.id === id) RHM.delivered = null;
+    if (RHM.last && RHM.last.id === id) RHM.last = null;
+    saveRHM();
+    renderRohlik(true); renderRhChip(true);
+  }
 
   // ---- texty ----
   function dayWord(t) {
     var n = dayDiff(new Date(), new Date(t));
     if (n === 0) return 'dnes';
     if (n === 1) return 'zítra';
+    if (n === -1) return 'včera';
     if (n > 1 && n < 7) return DNY[new Date(t).getDay()].toLowerCase();
     return new Date(t).getDate() + '. ' + (new Date(t).getMonth() + 1) + '.';
   }
@@ -1400,23 +1486,28 @@
     if (h >= 20) { var d = dayDiff(new Date(), new Date(Date.now() + msLeft)); if (d >= 1) return 'za ' + d + ' ' + dniText(d); }
     return 'za ' + h + ' h ' + pad(m % 60) + ' min';
   }
-  var RH_ST = { IN_QUEUE: 'připravuje se', ON_THE_WAY: 'kurýr je na cestě', ARRIVED: 'kurýr je na místě', HANDING_OVER: 'kurýr je u dveří', DELIVERED: 'doručeno' };
   // jeden stav pro řádek i stránku
   function rhState() {
-    var o = rhFirst();
-    if (!o) return null;
-    var now = Date.now(), tr = rhTrack(), st = tr && tr.status, eta = rhEta();
+    var o = rhFirst(), now = Date.now();
+    if (!o) {
+      var dv = rhDelivered();
+      if (!dv) return null;
+      return { delivered: dv, cls: 'done', big: 'Doručeno', line: 'doručeno v ' + hm(dv.at) + (dayDiff(new Date(dv.at), new Date()) ? ' (' + dayWord(dv.at) + ')' : '') };
+    }
+    var tr = rhTrack(), st = tr && tr.status, eta = rhEta();
     var since = o.since, till = o.till;
     var s = { o: o, tr: tr, status: st, eta: eta, cls: '' };
     s.slot = since ? dayWord(since) + ' ' + hm(since) + (till ? '–' + hm(till) : '') : 'bez času doručení';
-    if (st === 'ARRIVED' || st === 'HANDING_OVER') { s.big = 'Je tady!'; s.line = 'Rohlík je u dveří'; s.cls = 'here'; return s; }
-    if (eta && (st === 'ON_THE_WAY' || st === 'IN_QUEUE')) {
-      s.exact = true;
+    if (st === 'DELIVERED') { s.big = 'Doručeno'; s.line = 'doručeno v ' + hm(eta || now); s.cls = 'done'; s.step = 4; return s; }
+    if (st === 'ARRIVED' || st === 'HANDING_OVER') { s.big = 'Je tady!'; s.line = 'Rohlík je u dveří'; s.cls = 'here'; s.step = 3; return s; }
+    if (eta) {
+      // jakmile je znám přesný čas doručení, bereme nákup jako „na cestě“
+      s.exact = true; s.step = 2; s.cls = 'go';
       s.big = eta - now > 60000 ? durText(eta - now) : 'za chvíli';
-      s.line = 'v ' + hm(eta) + ' · ' + s.big + (st === 'ON_THE_WAY' ? ' · na cestě' : '');
-      s.cls = st === 'ON_THE_WAY' ? 'go' : '';
+      s.line = 'v ' + hm(eta) + ' · ' + s.big + ' · na cestě';
       return s;
     }
+    s.step = tr && st ? 1 : 0;
     if (since && now < since) { s.big = durText(since - now); s.line = s.slot + ' · ' + s.big; return s; }
     if (since && till && now <= till) { s.big = 'teď'; s.line = 'okno běží do ' + hm(till); s.cls = 'go'; return s; }
     s.big = 'zpožďuje se'; s.line = s.slot + ' · zpožďuje se'; s.cls = 'late';
@@ -1429,7 +1520,7 @@
     var el = $('rhchip');
     if (!el) return;
     var s = rhState(), h = '';
-    if (s && page < 2) h = '<span class="go">›</span><span class="rh-ic">🛒</span><b>Rohlík</b> ' + esc(s.line);
+    if (s && page < 2) h = '<span class="go">›</span><span class="rh-ic">' + (s.cls === 'done' ? '✅' : '🛒') + '</span><b>Rohlík</b> ' + esc(s.line);
     if (force || h !== rhChipLast) {
       el.innerHTML = h; el.style.display = h ? 'block' : 'none';
       el.className = s ? s.cls : '';
@@ -1442,7 +1533,7 @@
     var box = $('rh');
     if (!box) return;
     var now = Date.now();
-    var key = Math.floor(now / 30000) + '|' + RH.at + '|' + RH.err + '|' + rhSetup + '|' + rhConfigured() + '|' + RH.loading;
+    var key = Math.floor(now / 30000) + '|' + RH.at + '|' + RH.err + '|' + rhSetup + '|' + rhConfigured() + '|' + RH.loading + '|' + JSON.stringify(RHM);
     if (!force && key === rhLastKey) return;
     rhLastKey = key;
     var h = '', i;
@@ -1463,34 +1554,41 @@
       return;
     }
     var s = rhState();
-    if (!RH.at && !RH.err) h += '<div id="msg">Zjišťuji objednávky…</div>';
-    else if (RH.err && !RH.data) h += '<div class="rh-card"><div class="rh-h">Rohlík se nepodařilo načíst</div><p class="rh-p bad">' + esc(RH.err) + '</p></div>';
+    var steps = ['Objednáno', 'Chystá se', 'Na cestě', 'U dveří'];
+    function stepsHtml(cur) {
+      var x = '<div class="rh-steps">';
+      for (var k = 0; k < steps.length; k++) x += '<div class="' + (k < cur ? 'done' : k === cur ? 'cur' : '') + '"><span class="d"></span>' + steps[k] + '</div>';
+      return x + '</div>';
+    }
+    if (!RH.at && !RH.err && !s) h += '<div id="msg">Zjišťuji objednávky…</div>';
+    else if (RH.err && !RH.data && !s) h += '<div class="rh-card"><div class="rh-h">Rohlík se nepodařilo načíst</div><p class="rh-p bad">' + esc(RH.err) + '</p></div>';
     else if (!s) {
       h += '<div class="rh-hero none"><div class="rh-logo">🛒</div><div class="rh-big">Žádná objednávka</div><div class="rh-sub">Nic není na cestě. Zkontroluji znovu ' +
         (RH.nextAt > now ? 'v ' + hm(RH.nextAt) : 'za chvíli') + '.</div></div>';
+    } else if (s.delivered) {
+      h += '<div class="rh-hero done"><div class="rh-logo">✅</div><div class="rh-lbl">Nákup byl doručen</div>' +
+        '<div class="rh-big num">' + hm(s.delivered.at) + '</div>' +
+        '<div class="rh-slot">' + (dayDiff(new Date(s.delivered.at), new Date()) ? dayWord(s.delivered.at) + ' · ' : '') + 'poslední známý čas doručení</div></div>' +
+        stepsHtml(4) +
+        '<a class="rh-ok" data-ok="' + esc(s.delivered.id) + '">✓ Mám převzato, schovat</a>';
     } else {
       var o = s.o, tr = s.tr;
-      h += '<div class="rh-hero ' + s.cls + '"><div class="rh-logo">🛒</div>' +
-        '<div class="rh-lbl">' + (s.exact ? 'Kurýr dorazí' : s.cls === 'here' ? '' : o.since && now < o.since ? 'Okno doručení začíná' : 'Doručení') + '</div>' +
+      h += '<div class="rh-hero ' + s.cls + '"><div class="rh-logo">' + (s.cls === 'done' ? '✅' : '🛒') + '</div>' +
+        '<div class="rh-lbl">' + (s.exact ? 'Kurýr dorazí' : s.cls === 'here' || s.cls === 'done' ? '' : o.since && now < o.since ? 'Okno doručení začíná' : 'Doručení') + '</div>' +
         '<div class="rh-big num">' + esc(s.big) + '</div>' +
-        (s.exact ? '<div class="rh-eta">v <b class="num">' + hm(s.eta) + '</b>' + (RH.data.eta && RH.data.eta.capped ? ' <span>(nejdřív na začátku okna)</span>' : '') + '</div>' : '') +
-        '<div class="rh-slot">' + esc(o.since ? (dayWord(o.since) + ' ' + hm(o.since) + (o.till ? '–' + hm(o.till) : '')) : '') + '</div></div>';
-      // postup doručení
-      var steps = [['ORDERED', 'Objednáno'], ['IN_QUEUE', 'Chystá se'], ['ON_THE_WAY', 'Na cestě'], ['HERE', 'U dveří']];
-      var cur = !tr || !tr.status ? 0 : tr.status === 'IN_QUEUE' ? 1 : tr.status === 'ON_THE_WAY' ? 2 : 3;
-      h += '<div class="rh-steps">';
-      for (i = 0; i < steps.length; i++) h += '<div class="' + (i < cur ? 'done' : i === cur ? 'cur' : '') + '"><span class="d"></span>' + steps[i][1] + '</div>';
-      h += '</div>';
+        (s.exact ? '<div class="rh-eta">v <b class="num">' + hm(s.eta) + '</b>' + (o.since && s.eta < o.since ? ' <span>(dřív než okno)</span>' : '') + '</div>' : '') +
+        '<div class="rh-slot">okno ' + esc(o.since ? (dayWord(o.since) + ' ' + hm(o.since) + (o.till ? '–' + hm(o.till) : '')) : '–') + '</div></div>';
+      h += stepsHtml(s.step || 0);
       var lines = [];
-      if (tr && tr.stopsBefore != null && tr.status === 'ON_THE_WAY') lines.push('Před tebou ' + (tr.stopsBefore === 0 ? '<b>už žádná zastávka</b>' : '<b class="num">' + tr.stopsBefore + '</b> ' + (tr.stopsBefore === 1 ? 'zastávka' : tr.stopsBefore <= 4 ? 'zastávky' : 'zastávek')));
-      if (tr && tr.courier && tr.status && tr.status !== 'IN_QUEUE') lines.push('Kurýr: <b>' + esc(tr.courier) + '</b>');
+      if (tr && tr.stopsBefore != null && (tr.status === 'ON_THE_WAY' || s.exact)) lines.push('Před tebou ' + (tr.stopsBefore === 0 ? '<b>už žádná zastávka</b>' : '<b class="num">' + tr.stopsBefore + '</b> ' + (tr.stopsBefore === 1 ? 'zastávka' : tr.stopsBefore <= 4 ? 'zastávky' : 'zastávek')));
+      if (tr && tr.courier && (tr.status !== 'IN_QUEUE' || s.exact)) lines.push('Kurýr: <b>' + esc(tr.courier) + '</b>');
       if (tr && tr.earlyRequested && tr.earlyFrom) lines.push('Dřívější doručení povoleno od ' + hm(tr.earlyFrom));
       if (o.items != null || o.total != null) lines.push((o.items != null ? o.items + ' ' + (o.items === 1 ? 'položka' : o.items <= 4 ? 'položky' : 'položek') : '') +
         (o.total != null ? ' · ' + String(Math.round(o.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ' + (o.currency === 'CZK' || !o.currency ? 'Kč' : esc(o.currency)) : ''));
       if (o.orderTime) lines.push('Objednáno ' + dayWord(o.orderTime) + ' v ' + hm(o.orderTime));
       if (lines.length) h += '<div class="wx-line rh-lines">' + lines.join('<br>') + '</div>';
-      // další objednávky
-      var more = RH.data.orders.slice(1);
+      h += '<a class="rh-ok' + (s.cls === 'here' || s.cls === 'done' ? '' : ' small') + '" data-ok="' + esc(o.id) + '">✓ ' + (s.cls === 'here' || s.cls === 'done' ? 'Mám převzato, schovat' : 'Už je doručeno') + '</a>';
+      var more = rhOrders().slice(1);
       if (more.length) {
         h += '<div class="rh-h" style="margin-top:4vw">Další objednávky</div>';
         for (i = 0; i < more.length; i++) h += '<div class="ce"><div class="ci">🛒</div><div class="cn"><div class="t">' + esc(more[i].since ? dayWord(more[i].since) + ' ' + hm(more[i].since) + (more[i].till ? '–' + hm(more[i].till) : '') : 'bez času') + '</div><div class="s">' + (more[i].items != null ? more[i].items + ' položek' : '') + '</div></div><div class="cc"><span class="b num" style="font-size:6vw">' + (more[i].since ? esc(durText(more[i].since - now).replace('za ', '')) : '') + '</span></div></div>';
@@ -1500,6 +1598,206 @@
       (RH.err && RH.data ? '<br><span class="bad">' + esc(RH.err) + '</span>' : '') + '<br><a class="rh-set" id="rhSetBtn">Nastavení připojení</a></div>';
     box.innerHTML = h;
     $('rhSetBtn').onclick = function () { rhSetup = true; renderRohlik(true); };
+    var oks = box.getElementsByTagName('a');
+    for (i = 0; i < oks.length; i++) if (oks[i].getAttribute('data-ok')) oks[i].onclick = function () {
+      var id = this.getAttribute('data-ok');
+      rhDismiss(isNaN(+id) ? id : +id);
+    };
+  }
+
+  // =====================================================================
+  // ---------- RODIČE: děti pošlou zprávu přes Telegram bota ----------
+  // =====================================================================
+  var FAM_BTNS = [
+    { ic: '🆘', label: 'Potřebujeme pomoc!', cls: 'sos', text: '🆘 Děti doma potřebují pomoc! Ozvi se hned.' },
+    { ic: '📞', label: 'Zavolej nám', cls: 'call', text: '📞 Děti chtějí, abys jim zavolal/a.', call: true },
+    { ic: '❓', label: 'Kdy přijdete?', cls: 'ask', text: '❓ Děti se ptají, kdy přijdete domů.' },
+    { ic: '👍', label: 'Jsme v pořádku', cls: 'ok', text: '👍 Děti jsou doma a jsou v pořádku.' }
+  ];
+  var FAM = { offset: 0, msgs: [], cands: {}, sent: null };
+  try { var f0 = JSON.parse(window.localStorage.getItem('odjezdy.fam') || 'null'); if (f0) FAM = f0; } catch (e) {}
+  if (!FAM.msgs) FAM.msgs = []; if (!FAM.cands) FAM.cands = {};
+  function saveFAM() { try { window.localStorage.setItem('odjezdy.fam', JSON.stringify(FAM)); } catch (e) {} }
+  var famSetup = false, famArmed = null, famLastKey = '', famPolling = false, famNextPoll = 0, famErr = '', famSending = false;
+  function parents() { return S.fam || []; }
+  function famReady() { return rhConfigured() && parents().length > 0; }
+  function famUrl(q) { return rhBase() + '/api/family?key=' + encodeURIComponent(S.rhKey || '') + '&' + q; }
+  function parentName(id) { var p = parents(); for (var i = 0; i < p.length; i++) if (String(p[i].id) === String(id)) return p[i].name; return null; }
+
+  function famPoll() {
+    if (famPolling || !rhConfigured()) return;
+    famPolling = true;
+    xhrGet(famUrl('action=poll&offset=' + (FAM.offset || 0)), {}, function (st, txt) {
+      famPolling = false;
+      var j = null; try { j = JSON.parse(txt); } catch (e) {}
+      if (st === 200 && j && j.ok) {
+        famErr = '';
+        if (j.next) FAM.offset = j.next;
+        var fresh = [];
+        for (var i = 0; i < j.updates.length; i++) {
+          var u = j.updates[i], nm = parentName(u.chatId);
+          if (u.kind === 'start' || !nm) { FAM.cands[u.chatId] = u.name; continue; }
+          var m = { name: nm, text: u.text, date: u.date, kind: u.kind };
+          FAM.msgs.unshift(m); fresh.push(m);
+        }
+        FAM.msgs = FAM.msgs.slice(0, 20);
+        saveFAM();
+        if (fresh.length && FAM.sent) FAM.sent.answered = true;
+        saveFAM();
+        if (fresh.length) famAnnounce(fresh[fresh.length - 1]);
+      } else famErr = j && j.error ? j.error : st === 0 ? 'bez připojení' : 'chyba ' + st;
+      renderFam(true); renderFamChip(true);
+    });
+  }
+  // zpráva od rodiče: zvonek, nahlas přečíst, pruh nahoře na kterékoli obrazovce
+  function famAnnounce(m) {
+    var ctx = ensureAudio();
+    try {
+      if (ctx) {
+        var t0 = ctx.currentTime + 0.05, notes = [659.3, 880, 1046.5];
+        for (var i = 0; i < notes.length; i++) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = notes[i];
+          env(g, t0 + i * 0.22, 0.35, 0.02, 0.15, 0.6);
+          o.connect(g); g.connect(AOUT); o.start(t0 + i * 0.22); o.stop(t0 + i * 0.22 + 0.9);
+        }
+      }
+    } catch (e) {}
+    var plain = String(m.text).replace(/[\uD800-\uDFFF]|[☀-➿]|️|‍/g, '').replace(/\s+/g, ' ').trim();
+    setTimeout(function () { speak(m.name + (m.kind === 'reply' ? ' odpovídá: ' : ' píše: ') + plain); }, 1100);
+    showToast(m.name + ': ' + m.text, 'msg');
+  }
+  function famSend(b) {
+    if (famSending) return;
+    var ids = [], p = parents();
+    for (var i = 0; i < p.length; i++) ids.push(p[i].id);
+    var call = b.call && S.famCall ? S.famCall : '';
+    famSending = true; famErr = '';
+    ensureAudio(); unlockAudio();
+    renderFam(true);
+    xhrGet(famUrl('action=send&to=' + encodeURIComponent(ids.join(',')) + '&text=' + encodeURIComponent(b.text) + (call ? '&call=' + encodeURIComponent(call) : '')), {}, function (st, txt) {
+      famSending = false;
+      var j = null; try { j = JSON.parse(txt); } catch (e) {}
+      if (st === 200 && j && j.ok) {
+        FAM.sent = { label: b.ic + ' ' + b.label, at: Date.now(), n: j.sent.length };
+        saveFAM();
+        famNextPoll = Date.now() + 4000;
+        try { var ctx = ensureAudio(); if (ctx) horn(ctx, AOUT, ctx.currentTime + 0.05, 0.25); } catch (e) {}
+      } else famErr = 'Nepodařilo se odeslat: ' + (j && j.error ? j.error : st === 0 ? 'bez připojení' : 'chyba ' + st);
+      renderFam(true);
+      if (call && st === 200) { try { window.open(call, '_blank'); } catch (e) { location.href = call; } }
+    });
+  }
+  // jak často se ptát na odpovědi: po odeslání 15 min každých 5 s, jinak 1× za minutu
+  function famTick() {
+    if (!rhConfigured()) return;
+    var now = Date.now();
+    if (famArmed && now > famArmed.until) { famArmed = null; renderFam(true); }
+    if (now >= famNextPoll && !famPolling && (parents().length || famSetup)) {
+      var waiting = FAM.sent && now - FAM.sent.at < 15 * 60000;
+      famNextPoll = now + (waiting || famSetup ? 5000 : 60000);
+      famPoll();
+    }
+    renderFamChip(false);
+    if (page === 4) renderFam(false);
+  }
+
+  // řádek na odjezdech a počasí: poslední vzkaz od rodičů (30 min)
+  var famChipLast = '';
+  function renderFamChip(force) {
+    var el = $('famchip'); if (!el) return;
+    var m = FAM.msgs[0], h = '';
+    if (m && page < 2 && Date.now() - m.date < 30 * 60000) h = '<span class="go">›</span>💬 <b>' + esc(m.name) + ':</b> ' + esc(m.text) + ' <span class="t">' + hm(m.date) + '</span>';
+    if (force || h !== famChipLast) { el.innerHTML = h; el.style.display = h ? 'block' : 'none'; famChipLast = h; }
+  }
+
+  function renderFam(force) {
+    var box = $('fam'); if (!box) return;
+    var now = Date.now();
+    var key = Math.floor(now / 30000) + '|' + JSON.stringify(FAM) + '|' + famSetup + '|' + (famArmed ? famArmed.i : '') + '|' + famErr + '|' + famSending + '|' + JSON.stringify(S.fam || []) + rhConfigured();
+    if (!force && key === famLastKey) return;
+    famLastKey = key;
+    var h = '', i;
+    if (!rhConfigured()) {
+      box.innerHTML = '<div class="rh-card"><div class="rh-h">Nejdřív připojení</div><p class="rh-p">Tahle obrazovka používá stejný server na Vercelu jako Rohlík. Nastav ho na obrazovce Rohlík.</p></div>';
+      return;
+    }
+    if (famSetup || !parents().length) {
+      h += '<div class="rh-card"><div class="rh-h">Spojení s rodiči přes Telegram</div>' +
+        '<p class="rh-p">1. V Telegramu napiš <b>@BotFather</b> → <code>/newbot</code>, vymysli jméno a token vlož na Vercel jako <code>TG_BOT_TOKEN</code> (pak Redeploy).<br>' +
+        '2. Oba rodiče v Telegramu najdou svého nového bota a pošlou mu <code>/start</code>.<br>3. Tady klepni na „Najít rodiče“ a přidej je.</p>' +
+        '<a class="cal-btn add" id="famFind">Najít rodiče</a><div id="famCands"></div>';
+      var cands = [], have = {};
+      for (i = 0; i < parents().length; i++) have[parents()[i].id] = 1;
+      for (var cid in FAM.cands) if (FAM.cands.hasOwnProperty(cid) && !have[cid]) cands.push([cid, FAM.cands[cid]]);
+      if (cands.length) {
+        h += '<div class="rh-h" style="margin-top:3vw">Našel jsem</div>';
+        for (i = 0; i < cands.length; i++) h += '<div class="er"><span class="ei">👤</span><span class="en"><input class="fam-nm" data-cid="' + esc(cands[i][0]) + '" type="text" value="' + esc(cands[i][1]) + '" placeholder="Jméno (Táta, Máma…)"></span><a class="del add" data-add="' + esc(cands[i][0]) + '">Přidat</a></div>';
+      }
+      if (parents().length) {
+        h += '<div class="rh-h" style="margin-top:3vw">Rodiče</div>';
+        for (i = 0; i < parents().length; i++) h += '<div class="er"><span class="ei">✅</span><span class="en">' + esc(parents()[i].name) + '<small>chat ID ' + esc(parents()[i].id) + '</small></span><a class="del" data-rm="' + esc(parents()[i].id) + '">Odebrat</a></div>';
+      }
+      h += '<label class="rh-l">Odkaz na hovor (volitelné)</label><input id="famCall" type="text" placeholder="např. https://meet.jit.si/… nebo https://whereby.com/…" value="' + esc(S.famCall || '') + '">' +
+        '<p class="rh-p" style="margin-top:1.5vw">Když je vyplněný, tlačítko „Zavolej nám“ otevře na displeji tuto místnost a rodičům pošle odkaz, aby se připojili.</p>' +
+        (famErr ? '<p class="rh-p bad">' + esc(famErr) + '</p>' : '') +
+        '<a class="cal-btn" id="famDone">Hotovo</a></div>';
+      box.innerHTML = h;
+      $('famFind').onclick = function () {
+        famErr = ''; this.innerHTML = 'Hledám…';
+        xhrGet(famUrl('action=chats'), {}, function (st, txt) {
+          var j = null; try { j = JSON.parse(txt); } catch (e) {}
+          if (st === 200 && j && j.ok) { for (var k = 0; k < j.chats.length; k++) FAM.cands[j.chats[k].id] = j.chats[k].name; saveFAM(); if (!j.chats.length) famErr = 'Zatím nikdo botovi nenapsal /start.'; }
+          else famErr = j && j.error ? j.error : 'chyba ' + st;
+          famPoll(); renderFam(true);
+        });
+      };
+      var as = box.getElementsByTagName('a');
+      for (i = 0; i < as.length; i++) {
+        if (as[i].getAttribute('data-add')) as[i].onclick = function () {
+          var cid = this.getAttribute('data-add'), inp = box.querySelector('input[data-cid="' + cid + '"]');
+          S.fam = parents().concat([{ id: cid, name: (inp && inp.value.trim()) || FAM.cands[cid] || 'Rodič' }]);
+          saveSettings(); renderFam(true);
+        };
+        if (as[i].getAttribute('data-rm')) as[i].onclick = function () {
+          var cid = this.getAttribute('data-rm'), out = [];
+          for (var k = 0; k < parents().length; k++) if (String(parents()[k].id) !== cid) out.push(parents()[k]);
+          S.fam = out; saveSettings(); renderFam(true);
+        };
+      }
+      $('famDone').onclick = function () { S.famCall = ($('famCall').value || '').trim(); saveSettings(); famSetup = false; renderFam(true); };
+      return;
+    }
+    // ---- hlavní obrazovka pro děti ----
+    var names = []; for (i = 0; i < parents().length; i++) names.push(parents()[i].name);
+    h += '<div class="fam-hd">Potřebujete nás? Klepni dvakrát.<br><small>Zpráva přijde: ' + esc(names.join(' a ')) + '</small></div>';
+    for (i = 0; i < FAM_BTNS.length; i++) {
+      var b = FAM_BTNS[i], armed = famArmed && famArmed.i === i;
+      h += '<a class="fam-b ' + b.cls + (armed ? ' armed' : '') + '" data-fb="' + i + '"><span class="fi">' + b.ic + '</span>' +
+        (armed ? 'Klepni znovu – pošlu' : esc(b.label) + (b.call && S.famCall ? ' <small>(hovor)</small>' : '')) + '</a>';
+    }
+    if (famSending) h += '<div class="fam-st">Odesílám…</div>';
+    else if (famErr) h += '<div class="fam-st bad">' + esc(famErr) + '</div>';
+    else if (FAM.sent && now - FAM.sent.at < 60 * 60000) {
+      var answered = FAM.sent.answered;
+      h += '<div class="fam-st">Odesláno ' + hm(FAM.sent.at) + ': ' + esc(FAM.sent.label) + (answered ? '' : ' · čekám na odpověď…') + '</div>';
+    }
+    if (FAM.msgs.length) {
+      h += '<div class="rh-h" style="margin-top:3vw">Vzkazy od rodičů</div>';
+      for (i = 0; i < FAM.msgs.length && i < 4; i++) {
+        var m = FAM.msgs[i];
+        h += '<div class="fam-m' + (i === 0 && now - m.date < 30 * 60000 ? ' new' : '') + '"><b>' + esc(m.name) + '</b> <span class="t">' + (dayDiff(new Date(m.date), new Date()) ? dayWord(m.date) + ' ' : '') + hm(m.date) + '</span><div>' + esc(m.text) + '</div></div>';
+      }
+    }
+    h += '<div class="wx-foot"><a class="rh-set" id="famSetBtn">Nastavení rodičů</a></div>';
+    box.innerHTML = h;
+    var bs = box.getElementsByTagName('a');
+    for (i = 0; i < bs.length; i++) if (bs[i].getAttribute('data-fb')) bs[i].onclick = function () {
+      var k = +this.getAttribute('data-fb');
+      if (famArmed && famArmed.i === k && Date.now() <= famArmed.until) { famArmed = null; famSend(FAM_BTNS[k]); }
+      else { famArmed = { i: k, until: Date.now() + 4000 }; ensureAudio(); renderFam(true); }
+    };
+    $('famSetBtn').onclick = function () { famSetup = true; renderFam(true); };
   }
 
   // ---------- odpočet nejbližšího vlaku na stránce počasí ----------
@@ -1548,6 +1846,7 @@
     wxTick();
     if (page === 2) renderCal(false);
     rhTick();
+    famTick();
     ptrWatchdog();
     // když hlavní vlak odjel, hned si řekneme o čerstvá data
     if (watchUntil && Date.now() > watchUntil && !loading) { watchUntil = 0; refreshNow(); return; }
@@ -1998,7 +2297,7 @@
     tr.webkitTransform = tf; tr.transform = tf;
   }
   var pageTimer = null;
-  var NPAGES = 4;
+  var NPAGES = 5;
   function showBoth() { for (var i = 0; i < NPAGES; i++) $('p' + i).className = 'page'; }
   function goPage(p) {
     var changed = p !== page;
@@ -2012,6 +2311,8 @@
     if (p !== 1 && wxLoc !== 'home') { wxLoc = 'home'; syncWx(); wxSceneKey = ''; }
     if (p === 2) renderCal(true);
     if (p === 3) { renderRohlik(true); if (rhConfigured() && Date.now() - RH.at > 3 * 60000) fetchRohlik(); }
+    if (p === 4) { renderFam(true); famNextPoll = 0; }
+    renderFamChip(true);
     renderRhChip(true);
     updateRoute();
     renderChip();
@@ -2022,7 +2323,10 @@
 
   function updateRoute() {
     var r = $('route');
-    if (page === 3) {
+    if (page === 4) {
+      r.className = '';
+      r.innerHTML = 'Rodiče';
+    } else if (page === 3) {
       r.className = '';
       r.innerHTML = 'Rohlík';
     } else if (page === 2) {
@@ -2087,7 +2391,7 @@
         if (!cancel && dy > 120) {
           ptr.innerHTML = 'Obnovuji…';
           setTimeout(hidePtr, 600);
-          if (page === 1) fetchWx(wxLoc); else if (page === 3) fetchRohlik(); else { refreshNow(); if (Date.now() - WXS.home.at > 5 * 60000) fetchWx(); }
+          if (page === 1) fetchWx(wxLoc); else if (page === 3) fetchRohlik(); else if (page === 4) famPoll(); else { refreshNow(); if (Date.now() - WXS.home.at > 5 * 60000) fetchWx(); }
         } else hidePtr();
       } else if (mode === null && !cancel && rideEl) {
         // klepnutí na „Tím jedu“ (tlačítko se každou sekundu překresluje, proto přes touchend)
@@ -2111,6 +2415,8 @@
     ds[1].onclick = function () { goPage(1); };
     ds[2].onclick = function () { goPage(2); };
     ds[3].onclick = function () { goPage(3); };
+    ds[4].onclick = function () { goPage(4); };
+    $('famchip').onclick = function () { goPage(4); };
     $('rhchip').onclick = function () { goPage(3); };
     $('wxchip').onclick = function () { goPage(1); };
     $('trchip').onclick = function () { goPage(0); };
