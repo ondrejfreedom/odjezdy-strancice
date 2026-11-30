@@ -385,6 +385,8 @@
   .fam-m div { font-size: 5.6vw; font-weight: 700; color: #fff; margin-top: 0.6vw; }
   .fam-m.new { border-color: #9b8cff; background: #2a2160; }
   .er .del.add { color: #6ff0b9; border-color: #2a6b45; }
+  .fam-b.big { font-size: 8vw; padding: 6vw 4vw; }
+  .fam-nm.err { border-color: #ff6b6b; }
   .fam-tg { margin-top: 1.4vw; font-size: 3.8vw !important; }
   .fam-nm { width: 95%; font-size: 4.2vw; padding: 1.6vw; border-radius: 2vw; border: 0.3vw solid #2a4a80; background: #071226; color: #fff; -webkit-user-select: text; user-select: text; }
   #toast.msg { background: #9b8cff; color: #120b3a; }
@@ -1619,6 +1621,7 @@
   try { var f0 = JSON.parse(window.localStorage.getItem('odjezdy.fam') || 'null'); if (f0) FAM = f0; } catch (e) {}
   if (!FAM.msgs) FAM.msgs = []; if (!FAM.cands) FAM.cands = {};
   function saveFAM() { try { window.localStorage.setItem('odjezdy.fam', JSON.stringify(FAM)); } catch (e) {} }
+  var famCallBtns = [];
   var famSetup = false, famArmed = null, famLastKey = '', famPolling = false, famNextPoll = 0, famErr = '', famSending = false;
   function parents() { return S.fam || []; }
   function famReady() { return rhConfigured() && parents().length > 0; }
@@ -1669,10 +1672,17 @@
     setTimeout(function () { speak(m.name + (m.kind === 'reply' ? ' odpovídá: ' : ' píše: ') + plain); }, 1100);
     showToast(m.name + ': ' + m.text, 'msg');
   }
+  function isChatId(id) { return /^-?\d+$/.test(String(id)); }
+  function famHasBot() { var p = parents(); for (var i = 0; i < p.length; i++) if (isChatId(p[i].id)) return true; return false; }
+  // b.only = id rodiče, kterému se má volat (jinak všem)
   function famSend(b) {
     if (famSending) return;
     var ids = [], rings = [], p = parents();
-    for (var i = 0; i < p.length; i++) { ids.push(p[i].id); if (b.ring && p[i].tg) rings.push(p[i].tg); }
+    for (var i = 0; i < p.length; i++) {
+      if (b.only && String(p[i].id) !== String(b.only)) continue;
+      if (isChatId(p[i].id)) ids.push(p[i].id);
+      if (b.ring && p[i].tg) rings.push(p[i].tg);
+    }
     var call = b.call && S.famCall ? S.famCall : '';
     famSending = true; famErr = '';
     ensureAudio(); unlockAudio();
@@ -1697,7 +1707,7 @@
     if (!rhConfigured()) return;
     var now = Date.now();
     if (famArmed && now > famArmed.until) { famArmed = null; renderFam(true); }
-    if (now >= famNextPoll && !famPolling && (parents().length || famSetup)) {
+    if (now >= famNextPoll && !famPolling && (famHasBot() || famSetup)) {
       var waiting = FAM.sent && now - FAM.sent.at < 15 * 60000;
       famNextPoll = now + (waiting || famSetup ? 5000 : 60000);
       famPoll();
@@ -1727,10 +1737,14 @@
       return;
     }
     if (famSetup || !parents().length) {
-      h += '<div class="rh-card"><div class="rh-h">Spojení s rodiči přes Telegram</div>' +
-        '<p class="rh-p">1. V Telegramu napiš <b>@BotFather</b> → <code>/newbot</code>, vymysli jméno a token vlož na Vercel jako <code>TG_BOT_TOKEN</code> (pak Redeploy).<br>' +
-        '2. Oba rodiče v Telegramu najdou svého nového bota a pošlou mu <code>/start</code>.<br>3. Tady klepni na „Najít rodiče“ a přidej je.</p>' +
-        '<a class="cal-btn add" id="famFind">Najít rodiče</a><div id="famCands"></div>';
+      h += '<div class="rh-card"><div class="rh-h">Nouzové volání přes Telegram</div>' +
+        '<p class="rh-p">Každý rodič: 1) má v Telegramu nastavené uživatelské jméno, 2) pošle jednou <code>/start</code> botovi <b>@CallMeBot_txtbot</b>, 3) přidá se tady.</p>' +
+        '<label class="rh-l">Jméno</label><input id="famNewName" class="fam-nm" type="text" placeholder="Táta">' +
+        '<label class="rh-l">Telegram uživatelské jméno</label><input id="famNewTg" class="fam-nm" type="text" placeholder="@jmeno">' +
+        '<a class="cal-btn add" id="famAdd">Přidat rodiče</a>' +
+        '<div class="rh-h" style="margin-top:4vw">Volitelně: textové zprávy přes vlastního bota</div>' +
+        '<p class="rh-p">@BotFather → <code>/newbot</code>, token na Vercel jako <code>TG_BOT_TOKEN</code>, rodiče pošlou botovi <code>/start</code>, pak „Najít rodiče“.</p>' +
+        '<a class="cal-btn" id="famFind">Najít rodiče (bot)</a><div id="famCands"></div>';
       var cands = [], have = {};
       for (i = 0; i < parents().length; i++) have[parents()[i].id] = 1;
       for (var cid in FAM.cands) if (FAM.cands.hasOwnProperty(cid) && !have[cid]) cands.push([cid, FAM.cands[cid]]);
@@ -1740,16 +1754,25 @@
       }
       if (parents().length) {
         h += '<div class="rh-h" style="margin-top:3vw">Rodiče</div>';
-        for (i = 0; i < parents().length; i++) h += '<div class="er"><span class="ei">✅</span><span class="en">' + esc(parents()[i].name) + '<small>chat ID ' + esc(parents()[i].id) + '</small>' +
+        for (i = 0; i < parents().length; i++) h += '<div class="er"><span class="ei">✅</span><span class="en">' + esc(parents()[i].name) + '<small>' + (isChatId(parents()[i].id) ? 'chat ID ' + esc(parents()[i].id) : 'jen volání') + '</small>' +
           '<input class="fam-nm fam-tg" data-tg="' + esc(parents()[i].id) + '" type="text" placeholder="@telegram_jméno pro vyzvánění" value="' + esc(parents()[i].tg || '') + '"></span><a class="del" data-rm="' + esc(parents()[i].id) + '">Odebrat</a></div>';
-        h += '<p class="rh-p" style="margin-top:1.5vw">📞 <b>Vyzvánění:</b> u „Potřebujeme pomoc!“ a „Zavolej nám“ ti telefon opravdu zazvoní jako hovor v Telegramu (služba CallMeBot, zdarma). ' +
-          'Každý rodič musí jednou poslat <code>/start</code> botovi <b>@CallMeBot_txtbot</b> a mít v Telegramu nastavené uživatelské jméno, které sem napíše.</p>';
+
       }
-      h += '<label class="rh-l">Odkaz na hovor (volitelné)</label><input id="famCall" type="text" placeholder="např. https://meet.jit.si/… nebo https://whereby.com/…" value="' + esc(S.famCall || '') + '">' +
+      h += '<a class="cal-btn" id="famTest">Vyzkoušet zazvonění všem</a>' +
+        '<label class="rh-l">Odkaz na hovor (volitelné)</label><input id="famCall" type="text" placeholder="např. https://meet.jit.si/… nebo https://whereby.com/…" value="' + esc(S.famCall || '') + '">' +
         '<p class="rh-p" style="margin-top:1.5vw">Když je vyplněný, tlačítko „Zavolej nám“ otevře na displeji tuto místnost a rodičům pošle odkaz, aby se připojili.</p>' +
         (famErr ? '<p class="rh-p bad">' + esc(famErr) + '</p>' : '') +
         '<a class="cal-btn" id="famDone">Hotovo</a></div>';
       box.innerHTML = h;
+      $('famAdd').onclick = function () {
+        var nm = ($('famNewName').value || '').trim(), tg = ($('famNewTg').value || '').replace(/\s/g, '');
+        if (!nm) { $('famNewName').className = 'fam-nm err'; return; }
+        if (!/^@?[A-Za-z0-9_]{4,40}$/.test(tg)) { $('famNewTg').className = 'fam-nm err'; return; }
+        if (tg.charAt(0) !== '@') tg = '@' + tg;
+        S.fam = parents().concat([{ id: 'u' + Date.now(), name: nm, tg: tg }]);
+        famSetup = true; saveSettings(); renderFam(true);
+      };
+      $('famTest').onclick = function () { famSend({ ic: '🔔', label: 'Zkouška vyzvánění', text: 'Tohle je jen zkouška nouzového volání z předsíně.', ring: true }); famSetup = false; };
       $('famFind').onclick = function () {
         famErr = ''; this.innerHTML = 'Hledám…';
         xhrGet(famUrl('action=chats'), {}, function (st, txt) {
@@ -1764,7 +1787,7 @@
         if (as[i].getAttribute('data-add')) as[i].onclick = function () {
           var cid = this.getAttribute('data-add'), inp = box.querySelector('input[data-cid="' + cid + '"]');
           S.fam = parents().concat([{ id: cid, name: (inp && inp.value.trim()) || FAM.cands[cid] || 'Rodič' }]);
-          saveSettings(); renderFam(true);
+          famSetup = true; saveSettings(); renderFam(true);
         };
         if (as[i].getAttribute('data-rm')) as[i].onclick = function () {
           var cid = this.getAttribute('data-rm'), out = [];
@@ -1787,6 +1810,33 @@
     }
     // ---- hlavní obrazovka pro děti ----
     var names = []; for (i = 0; i < parents().length; i++) names.push(parents()[i].name);
+    if (!famHasBot()) {
+      // jen nouzové volání (bez zpráv)
+      famCallBtns = [{ ic: '🆘', label: 'Zavolat oběma', cls: 'sos', text: 'Děti doma potřebují pomoc. Ozvi se hned!', ring: true }];
+      for (i = 0; i < parents().length; i++) if (parents()[i].tg)
+        famCallBtns.push({ ic: '📞', label: 'Zavolat: ' + parents()[i].name, cls: i % 2 ? 'ask' : 'call', text: 'Děti tě volají z předsíně. Ozvi se jim!', ring: true, only: parents()[i].id });
+      if (famCallBtns.length === 2) famCallBtns.splice(1, 1);   // jen jeden rodič → stačí jedno tlačítko
+      h += '<div class="fam-hd">Potřebujete nás? Klepni dvakrát.<br><small>Telefon rodičům zazvoní v Telegramu</small></div>';
+      for (i = 0; i < famCallBtns.length; i++) {
+        var cb = famCallBtns[i], ca = famArmed && famArmed.i === i;
+        h += '<a class="fam-b ' + cb.cls + (ca ? ' armed' : '') + (i === 0 ? ' big' : '') + '" data-fc="' + i + '"><span class="fi">' + cb.ic + '</span>' + (ca ? 'Klepni znovu – volám' : esc(cb.label)) + '</a>';
+      }
+      if (famSending) h += '<div class="fam-st">Volám…</div>';
+      else if (famErr) h += '<div class="fam-st bad">' + esc(famErr) + '</div>';
+      else if (FAM.sent && now - FAM.sent.at < 60 * 60000)
+        h += '<div class="fam-st">' + hm(FAM.sent.at) + ': ' + esc(FAM.sent.label) + (FAM.sent.rang ? ' · 📞 telefon zvoní' : '') +
+          (FAM.sent.ringFail ? '<br><span class="bad">Nepodařilo se zavolat: ' + esc(FAM.sent.ringFail) + '</span>' : '') + '</div>';
+      h += '<div class="wx-foot"><a class="rh-set" id="famSetBtn">Nastavení rodičů</a></div>';
+      box.innerHTML = h;
+      var cbs = box.getElementsByTagName('a');
+      for (i = 0; i < cbs.length; i++) if (cbs[i].getAttribute('data-fc')) cbs[i].onclick = function () {
+        var k = +this.getAttribute('data-fc');
+        if (famArmed && famArmed.i === k && Date.now() <= famArmed.until) { famArmed = null; famSend(famCallBtns[k]); }
+        else { famArmed = { i: k, until: Date.now() + 4000 }; ensureAudio(); renderFam(true); }
+      };
+      $('famSetBtn').onclick = function () { famSetup = true; renderFam(true); };
+      return;
+    }
     h += '<div class="fam-hd">Potřebujete nás? Klepni dvakrát.<br><small>Zpráva přijde: ' + esc(names.join(' a ')) + '</small></div>';
     for (i = 0; i < FAM_BTNS.length; i++) {
       var b = FAM_BTNS[i], armed = famArmed && famArmed.i === i;

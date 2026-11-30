@@ -35,8 +35,9 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
   const key = process.env.APP_KEY || process.env.ROHLIK_KEY;
   if (!key || String(req.query.key || '') !== key) { res.status(403).json({ ok: false, error: 'Neplatný klíč' }); return; }
-  if (!process.env.TG_BOT_TOKEN) { res.status(500).json({ ok: false, error: 'Na Vercelu chybí TG_BOT_TOKEN' }); return; }
   const action = String(req.query.action || '');
+  const hasBot = !!process.env.TG_BOT_TOKEN;   // bez bota funguje jen vyzvánění přes CallMeBot
+  if (!hasBot && action !== 'send') { res.status(200).json({ ok: true, nobot: true, chats: [], updates: [], next: 0 }); return; }
 
   try {
     if (action === 'chats') {
@@ -57,10 +58,10 @@ module.exports = async function handler(req, res) {
       const to = String(req.query.to || '').split(',').map((x) => x.trim()).filter((x) => /^-?\d+$/.test(x));
       const text = String(req.query.text || '').slice(0, 300);
       const call = String(req.query.call || '');
-      if (!to.length || !text) { res.status(400).json({ ok: false, error: 'Chybí příjemce nebo text' }); return; }
+      if (!text || (!to.length && !String(req.query.ring || ''))) { res.status(400).json({ ok: false, error: 'Chybí příjemce nebo text' }); return; }
       const full = '🏠 Displej v předsíni (' + hhmm(Date.now()) + ')\n\n' + text + (call && /^https?:\/\//.test(call) ? '\n\nPřipoj se k hovoru: ' + call : '');
       const sent = [];
-      for (const id of to) {
+      for (const id of hasBot ? to : []) {
         try { await tg('sendMessage', { chat_id: id, text: full, reply_markup: { inline_keyboard: QUICK } }); sent.push(id); } catch (e) { /* další rodič */ }
       }
       // skutečný hovor: CallMeBot zavolá na Telegram a zprávu přečte (rodič musí jednou poslat /start @CallMeBot_txtbot)
