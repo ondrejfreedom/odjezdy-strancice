@@ -42,7 +42,7 @@ Velká tlačítka pro děti: „Potřebujeme pomoc!“, „Zavolej nám“, „K
 
 Nastavení: v Telegramu @BotFather → /newbot, token na Vercel jako `TG_BOT_TOKEN` (Redeploy), oba rodiče pošlou botovi /start, na obrazovce Rodiče → „Najít rodiče“ → Přidat. Volitelně odkaz na videohovor (Jitsi/Whereby).
 
-Vyzvánění: u „Potřebujeme pomoc!“ a „Zavolej nám“ zavolá rodičům přes Telegram služba CallMeBot (zdarma, neoficiální). Každý rodič jednou pošle /start botovi @CallMeBot_txtbot a v nastavení obrazovky Rodiče vyplní své @uživatelské_jméno z Telegramu.
+Nouzové volání (skutečný telefonní hovor přes Twilio): obrazovka Rodiče → „Zavolat“ → klepnout na Táta / Máma / Oběma. Displej sleduje, jestli to rodič vzal; když ne (nebo to vezme hlasová schránka), zavolá automaticky druhému. Na Vercelu: `TWILIO_SID`, `TWILIO_TOKEN`, `TWILIO_FROM` (číslo koupené u Twilio) a `CALL_NUMBERS` (povolená čísla rodičů, oddělená čárkou).
 
 ## Ovládání
 - Samo se obnovuje: každých 30 s (méně než 10 min do odjezdu), každou minutu (10–30 min), každých 5 min (víc než 30 min). Když vlak odjede, data se obnoví hned.
