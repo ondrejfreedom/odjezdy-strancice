@@ -394,6 +394,16 @@
   .fam-tg { margin-top: 1.4vw; font-size: 3.8vw !important; }
   .fam-nm { width: 95%; font-size: 4.2vw; padding: 1.6vw; border-radius: 2vw; border: 0.3vw solid #2a4a80; background: #071226; color: #fff; -webkit-user-select: text; user-select: text; }
   #toast.msg { background: #9b8cff; color: #120b3a; }
+  /* ---- Volání (kontakty) ---- */
+  .ct-b { display: table; width: 98%; margin-left: 1%; table-layout: fixed; text-decoration: none; background: #10264a; border: 0.5vw solid #2a5aa8; border-radius: 4.5vw;
+    padding: 3.4vw 3.5vw; margin-bottom: 2.6vw; box-shadow: 0 1.2vw 0 rgba(0,0,0,0.45); }
+  .ct-b > span { display: table-cell; vertical-align: middle; }
+  .ct-b .ci { width: 15vw; font-size: 11vw; line-height: 1; }
+  .ct-b .cn { font-size: 7.4vw; font-weight: 800; color: #fff; }
+  .ct-b .cn small { display: block; font-size: 3.8vw; font-weight: 600; color: #8fb0e3; margin-top: 0.4vw; }
+  .ct-b .cp { width: 14vw; text-align: center; font-size: 8vw; background: #1e6b4a; border-radius: 3vw; padding: 2vw 0; }
+  .ct-b:active { background: #1d4fa8; }
+  .er .del.mv { width: 10vw; color: #9fc2ff; border-color: #24467e; margin-right: 1.5vw; }
   /* ---- Tím jedu ---- */
   .ride { display: block; margin: 3.5vw 0 0; text-align: center; font-size: 5.4vw; font-weight: 800; padding: 2.4vw 2vw 2vw; border-radius: 3.5vw;
     border: 0.4vw solid #2a5aa8; background: #10264a; color: #c9dafc; text-decoration: none; box-shadow: 0 1.1vw 0 #050c1a; cursor: pointer; }
@@ -477,7 +487,7 @@
     <div class="page" id="p0">
       <div id="main"><div id="msg">Načítám odjezdy…</div></div>
       <div id="info"></div>
-      <div id="foot">Data: PID / Golemio (zpoždění od Správy železnic)<br>Přejeď doleva pro počasí, kalendář, Rohlík a rodiče<br><a id="fs" class="fbtn" href="#">Celá obrazovka</a><a id="gear" class="fbtn" href="#">Nastavení</a></div>
+      <div id="foot">Data: PID / Golemio (zpoždění od Správy železnic)<br>Přejeď pro počasí, kalendář, Rohlík a volání<br><a id="fs" class="fbtn" href="#">Celá obrazovka</a><a id="gear" class="fbtn" href="#">Nastavení</a></div>
     </div>
     <div class="page off" id="p1"><div id="trchip"></div><div id="wx"><div id="msg">Načítám počasí…</div></div></div>
     <div class="page off" id="p2"><div id="cal"></div></div>
@@ -934,8 +944,8 @@
     var now = Date.now();
     if (page === 2) { el.className = ''; el.innerHTML = 'dnes je ' + DNY[new Date(now).getDay()].toLowerCase() + '<span class="dot"></span>'; return; }
     if (page === 4) {
-      el.className = famErr ? 'stale' : '';
-      el.innerHTML = esc(!famReady() ? 'nenastaveno' : famErr ? 'bez spojení' : 'volání připraveno') + '<span class="dot"></span>';
+      el.className = '';
+      el.innerHTML = esc(contacts && contacts.length ? contacts.length + ' ' + (contacts.length === 1 ? 'číslo' : contacts.length <= 4 ? 'čísla' : 'čísel') : 'bez čísel') + '<span class="dot"></span>';
       return;
     }
     if (page === 3) {
@@ -1282,13 +1292,19 @@
       '<div class="cal-date"><span class="num">' + now.getDate() + '.</span> ' + MES_G[now.getMonth()] + '</div>' +
       '<div class="cal-sub">' + now.getFullYear() + ' · ' + weekNo(now) + '. týden</div></div>';
 
-    // příštích 7 dní (od dneška) s ikonami událostí
+    // tento týden: vždy pondělí až neděle, dnešek zvýrazněný, uplynulé dny ztlumené
+    var mon = new Date(today); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
     h += '<div class="cal-week">';
     for (i = 0; i < 7; i++) {
-      var d = new Date(today); d.setDate(today.getDate() + i);
+      var d = new Date(mon); d.setDate(mon.getDate() + i);
       var ic = '';
-      for (var j = 0; j < events.length; j++) { var o = nextOcc(events[j], today); if (o && dayDiff(o, d) === 0) { ic = events[j].icon || '•'; break; } }
-      var cls = (i === 0 ? ' now' : '') + (d.getDay() === 0 || d.getDay() === 6 ? ' we' : '');
+      for (var j = 0; j < events.length; j++) {
+        var ed = parseYMD(events[j].date);
+        if (ed && events[j].yearly) ed.setFullYear(d.getFullYear());
+        if (ed && dayDiff(ed, d) === 0) { ic = events[j].icon || '•'; break; }
+      }
+      var dd0 = dayDiff(today, d);
+      var cls = (dd0 === 0 ? ' now' : '') + (dd0 < 0 ? ' past' : '') + (i >= 5 ? ' we' : '');
       h += '<div class="cw' + cls + '"><span class="k">' + DNY_K[d.getDay()] + '</span><span class="n num">' + d.getDate() + '</span><span class="e">' + (ic || '&nbsp;') + '</span></div>';
     }
     h += '</div>';
@@ -1343,7 +1359,7 @@
 
   function bindCal() {
     var b = $('calEditBtn');
-    if (b) b.onclick = function () { calEditing = true; renderCal(true); try { $('calEdit').scrollIntoView(); } catch (e) {} };
+    if (b) b.onclick = function () { calEditing = true; renderCal(true); scrollToEl($('calEdit')); };
     if (!calEditing) return;
     $('calDone').onclick = function () { calEditing = false; renderCal(true); try { window.scrollTo(0, 0); } catch (e) {} };
     var ics = $('evIcons').getElementsByTagName('span');
@@ -1964,6 +1980,116 @@
     $('famSetBtn').onclick = function () { famSetup = true; renderFam(true); };
   }
 
+
+  // =====================================================================
+  // ---------- VOLÁNÍ: důležitá čísla, klepnutí otevře hovor přes SIM ----------
+  // =====================================================================
+  var CT_ICONS = ['👨', '👩', '👴', '👵', '🧑', '👦', '👧', '🏠', '🚑', '🚒', '🚓', '🆘', '🩺', '🏥', '📞', '❤️', '⭐', '🐶'];
+  var contacts = [];
+  try { contacts = JSON.parse(window.localStorage.getItem('odjezdy.contacts') || 'null') || null; } catch (e) { contacts = null; }
+  // převzít čísla z dřívějšího nastavení rodičů (Twilio), ať se nemusí zadávat znovu – až po načtení nastavení
+  function ensureContacts() {
+    if (contacts) return;
+    contacts = [];
+    var pf = S.fam || [];
+    for (var ci = 0; ci < pf.length; ci++) if (pf[ci].phone) contacts.push({ id: 'c' + ci, name: pf[ci].name, phone: pf[ci].phone, icon: ci ? '👩' : '👨' });
+  }
+  function saveContacts() { try { window.localStorage.setItem('odjezdy.contacts', JSON.stringify(contacts)); } catch (e) {} }
+  var ctEditing = false, ctIcon = CT_ICONS[0], ctLastKey = '';
+
+  function normPhone(v) {
+    var t = String(v || '').replace(/[^\d+]/g, '');
+    if (/^00\d+/.test(t)) t = '+' + t.slice(2);
+    if (/^\d{9}$/.test(t)) t = '+420' + t;
+    return t;
+  }
+  function prettyPhone(t) {
+    var m = /^\+420(\d{3})(\d{3})(\d{3})$/.exec(t);
+    if (m) return m[1] + ' ' + m[2] + ' ' + m[3];
+    return t;
+  }
+  function telLink(t) { return 'tel:' + t; }
+
+  function renderContacts(force) {
+    var box = $('fam'); if (!box) return;
+    ensureContacts();
+    var key = JSON.stringify(contacts) + '|' + ctEditing;
+    if (!force && key === ctLastKey) return;
+    ctLastKey = key;
+    var h = '', i;
+    if (!contacts.length && !ctEditing) {
+      h += '<div class="cal-empty">Zatím žádná čísla.<br>Přidej je tlačítkem „Upravit čísla“.</div>';
+    } else if (!ctEditing) {
+      h += '<div class="fam-hd">Komu zavolat?</div>';
+      for (i = 0; i < contacts.length; i++) {
+        var c = contacts[i];
+        // obyčejný odkaz tel: – telefon otevře volání přes SIM
+        h += '<a class="ct-b" href="' + esc(telLink(c.phone)) + '"><span class="ci">' + esc(c.icon || '📞') + '</span>' +
+          '<span class="cn">' + esc(c.name) + '<small>' + esc(prettyPhone(c.phone)) + '</small></span><span class="cp">📞</span></a>';
+      }
+    }
+    if (!ctEditing) {
+      h += '<a class="cal-btn" id="ctEditBtn">Upravit čísla</a>';
+    } else {
+      h += '<div class="cal-edit" id="ctEdit"><div class="ch">Nové číslo</div>' +
+        '<input id="ctName" type="text" maxlength="30" placeholder="Jméno (např. Táta)">' +
+        '<div class="row2" style="display:block"><input id="ctPhone" type="tel" placeholder="Telefon (např. 777 123 456)"></div>' +
+        '<div class="ich">Ikona</div><div class="icons" id="ctIcons">';
+      for (i = 0; i < CT_ICONS.length; i++) h += '<span class="ic' + (CT_ICONS[i] === ctIcon ? ' sel' : '') + '" data-ic="' + CT_ICONS[i] + '">' + CT_ICONS[i] + '</span>';
+      h += '</div><input id="ctEmoji" type="text" maxlength="4" placeholder="nebo vlož vlastní emoji">' +
+        '<a class="cal-btn add" id="ctAdd">Přidat</a>';
+      if (contacts.length) {
+        h += '<div class="ch">Uložená čísla</div>';
+        for (i = 0; i < contacts.length; i++) {
+          h += '<div class="er"><span class="ei">' + esc(contacts[i].icon || '📞') + '</span><span class="en">' + esc(contacts[i].name) +
+            '<small>' + esc(prettyPhone(contacts[i].phone)) + '</small></span>' +
+            '<a class="del mv" data-up="' + i + '">' + (i ? '▲' : '&nbsp;') + '</a>' +
+            '<a class="del" data-del="' + esc(contacts[i].id) + '">Smazat</a></div>';
+        }
+      }
+      h += '<a class="cal-btn sec" id="ctDone">Hotovo</a></div>';
+    }
+    h += '<div class="wx-foot">Klepnutím se otevře volání přes SIM kartu tohoto telefonu.<br>Čísla jsou uložená jen v tomto telefonu.</div>';
+    box.innerHTML = h;
+    bindContacts();
+  }
+
+  function bindContacts() {
+    var b = $('ctEditBtn');
+    if (b) b.onclick = function () { ctEditing = true; renderContacts(true); scrollToEl($('ctEdit')); };
+    if (!ctEditing) return;
+    $('ctDone').onclick = function () { ctEditing = false; renderContacts(true); try { window.scrollTo(0, 0); } catch (e) {} };
+    var ics = $('ctIcons').getElementsByTagName('span');
+    for (var i = 0; i < ics.length; i++) ics[i].onclick = function () {
+      ctIcon = this.getAttribute('data-ic'); $('ctEmoji').value = '';
+      var all = $('ctIcons').getElementsByTagName('span');
+      for (var k = 0; k < all.length; k++) all[k].className = 'ic' + (all[k] === this ? ' sel' : '');
+    };
+    $('ctAdd').onclick = function () {
+      var name = ($('ctName').value || '').replace(/^\s+|\s+$/g, ''), tel = normPhone($('ctPhone').value);
+      if (!name) { $('ctName').className = 'err'; $('ctName').focus(); return; }
+      if (!/^\+?\d{3,15}$/.test(tel)) { $('ctPhone').className = 'err'; $('ctPhone').focus(); return; }
+      var custom = ($('ctEmoji').value || '').replace(/\s/g, '');
+      contacts.push({ id: 'c' + Date.now(), name: name, phone: tel, icon: custom || ctIcon });
+      saveContacts(); renderContacts(true);
+    };
+    var as = $('fam').getElementsByTagName('a');
+    for (var j = 0; j < as.length; j++) {
+      if (as[j].getAttribute('data-del')) as[j].onclick = function () {
+        var id = this.getAttribute('data-del');
+        if (this.getAttribute('data-sure') !== '1') { this.setAttribute('data-sure', '1'); this.innerHTML = 'Opravdu?'; this.className = 'del sure'; return; }
+        for (var k = 0; k < contacts.length; k++) if (contacts[k].id === id) { contacts.splice(k, 1); break; }
+        saveContacts(); renderContacts(true);
+      };
+      if (as[j].getAttribute('data-up')) as[j].onclick = function () {
+        var k = +this.getAttribute('data-up');
+        if (k < 1) return;
+        var t = contacts[k]; contacts[k] = contacts[k - 1]; contacts[k - 1] = t;
+        saveContacts(); renderContacts(true);
+      };
+    }
+  }
+
   // ---------- odpočet nejbližšího vlaku na stránce počasí ----------
   function minutyText(m) {
     if (m >= 60) return Math.floor(m / 60) + ' h ' + pad(m % 60) + ' min';
@@ -2010,7 +2136,6 @@
     wxTick();
     if (page === 2) renderCal(false);
     rhTick();
-    famTick();
     ptrWatchdog();
     // když hlavní vlak odjel, hned si řekneme o čerstvá data
     if (watchUntil && Date.now() > watchUntil && !loading) { watchUntil = 0; refreshNow(); return; }
@@ -2454,7 +2579,13 @@
   // ---------- stránky + gesta ----------
   var page = 0, lastTouch = Date.now();
   function pagerW() { return $('pager').offsetWidth || window.innerWidth; }
+  // posun stránky k prvku bez scrollIntoView (to by posunulo i vodorovný pás stránek)
+  function scrollToEl(el) {
+    try { var y = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 10; window.scrollTo(0, y); } catch (e) {}
+    try { $('pager').scrollLeft = 0; } catch (e) {}
+  }
   function setX(px, anim) {
+    try { $('pager').scrollLeft = 0; } catch (e) {}
     var tr = $('track').style, tf = 'translate3d(' + px + 'px,0,0)';
     tr.webkitTransition = anim ? '-webkit-transform .35s ease' : 'none';
     tr.transition = anim ? 'transform .35s ease' : 'none';
@@ -2475,7 +2606,7 @@
     if (p !== 1 && wxLoc !== 'home') { wxLoc = 'home'; syncWx(); wxSceneKey = ''; }
     if (p === 2) renderCal(true);
     if (p === 3) { renderRohlik(true); if (rhConfigured() && Date.now() - RH.at > 3 * 60000) fetchRohlik(); }
-    if (p === 4) { renderFam(true); famNextPoll = 0; }
+    if (p === 4) renderContacts(true);
     renderFamChip(true);
     renderRhChip(true);
     updateRoute();
@@ -2489,7 +2620,7 @@
     var r = $('route');
     if (page === 4) {
       r.className = '';
-      r.innerHTML = 'Rodiče';
+      r.innerHTML = 'Volání';
     } else if (page === 3) {
       r.className = '';
       r.innerHTML = 'Rohlík';
@@ -2662,6 +2793,12 @@
   setTimeout(tryReload, 12 * 3600 * 1000);
   // hlídání přežije i obnovení stránky: hned zkusíme zvuk znovu odemknout
   if (watches.length) ensureAudio();
+  // po spuštění ukázat počasí (druhá stránka), bez animace
+  page = 1;
+  for (var pi0 = 0; pi0 < NPAGES; pi0++) $('p' + pi0).className = pi0 === 1 ? 'page' : 'page off';
+  setX(-pagerW(), false);
+  (function () { var ds = $('dots').getElementsByTagName('span'); for (var di = 0; di < ds.length; di++) ds[di].className = di === 1 ? 'on' : ''; })();
+  updateRoute();
   tick();
   setInterval(tick, 1000);
   fetchData();
